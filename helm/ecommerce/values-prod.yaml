@@ -1,0 +1,15 @@
+environment: production
+
+replicaCount: 3
+
+image:
+  repository: nginx
+  tag: "1.28"
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
