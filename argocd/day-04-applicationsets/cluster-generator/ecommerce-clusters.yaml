@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: day4-ecommerce-clusters
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - clusters:
+        selector:
+          matchExpressions:
+            - key: environment
+              operator: In
+              values:
+                - dev
+                - staging
+                - prod
+  template:
+    metadata:
+      name: day4-cluster-ecommerce-{{.nameNormalized}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/sainathmgit/platform-gitops.git
+        targetRevision: main
+        path: helm/ecommerce
+        helm:
+          releaseName: ecommerce
+          valueFiles:
+            - values.yaml
+            - 'values-{{index .metadata.labels "environment"}}.yaml'
+      destination:
+        server: '{{.server}}'
+        namespace: day4-cluster-ecommerce
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  syncPolicy:
+    applicationsSync: create-update
+    preserveResourcesOnDeletion: true

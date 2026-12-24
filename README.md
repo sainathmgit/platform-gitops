@@ -24,6 +24,15 @@ docs/
   QUICKSTART.md
   TROUBLESHOOTING.md
   INTERVIEW-QA.md
+argocd/
+  day-04-applicationsets/
+    README.md
+    list-generator/
+    git-generator/
+    cluster-generator/
+    matrix-generator/
+    app-of-apps/
+    app-project/
 ```
 
 ## How it works
@@ -49,6 +58,7 @@ Argo CD uses Helm as a template renderer; Argo CD, rather than Helm's install/up
 - [Quick start](docs/QUICKSTART.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Interview Q&A](docs/INTERVIEW-QA.md)
+- [Day 4: ApplicationSets and multi-cluster GitOps](argocd/day-04-applicationsets/README.md)
 
 ## Production notes
 

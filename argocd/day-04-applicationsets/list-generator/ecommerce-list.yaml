@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: day4-ecommerce-list
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: day4-list-dev
+            valuesFile: values-dev.yaml
+          - env: staging
+            namespace: day4-list-staging
+            valuesFile: values-staging.yaml
+          - env: prod
+            namespace: day4-list-production
+            valuesFile: values-prod.yaml
+  template:
+    metadata:
+      name: day4-list-ecommerce-{{.env}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/sainathmgit/platform-gitops.git
+        targetRevision: main
+        path: helm/ecommerce
+        helm:
+          releaseName: ecommerce
+          valueFiles:
+            - values.yaml
+            - '{{.valuesFile}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  syncPolicy:
+    applicationsSync: create-update
+    preserveResourcesOnDeletion: true

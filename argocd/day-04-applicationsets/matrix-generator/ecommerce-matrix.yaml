@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: day4-ecommerce-matrix
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - service: ecommerce
+                  chartPath: helm/ecommerce
+          - list:
+              elements:
+                - env: dev
+                  namespace: day4-matrix-dev
+                  valuesFile: values-dev.yaml
+                - env: staging
+                  namespace: day4-matrix-staging
+                  valuesFile: values-staging.yaml
+                - env: prod
+                  namespace: day4-matrix-production
+                  valuesFile: values-prod.yaml
+  template:
+    metadata:
+      name: day4-matrix-{{.service}}-{{.env}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/sainathmgit/platform-gitops.git
+        targetRevision: main
+        path: '{{.chartPath}}'
+        helm:
+          releaseName: ecommerce
+          valueFiles:
+            - values.yaml
+            - '{{.valuesFile}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  syncPolicy:
+    applicationsSync: create-update
+    preserveResourcesOnDeletion: true

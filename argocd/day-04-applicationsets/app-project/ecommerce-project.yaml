@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: day4-ecommerce
+  namespace: argocd
+spec:
+  description: Restricted project for the Day 4 ecommerce lab
+  sourceRepos:
+    - https://github.com/sainathmgit/platform-gitops.git
+  destinations:
+    - namespace: day4-list-dev
+      server: https://kubernetes.default.svc
+    - namespace: day4-list-staging
+      server: https://kubernetes.default.svc
+    - namespace: day4-list-production
+      server: https://kubernetes.default.svc
+    - namespace: day4-microservices
+      server: https://kubernetes.default.svc
+    - namespace: day4-matrix-dev
+      server: https://kubernetes.default.svc
+    - namespace: day4-matrix-staging
+      server: https://kubernetes.default.svc
+    - namespace: day4-matrix-production
+      server: https://kubernetes.default.svc
+    - namespace: day4-appofapps-dev
+      server: https://kubernetes.default.svc
+    - namespace: day4-appofapps-staging
+      server: https://kubernetes.default.svc
+    - namespace: day4-appofapps-production
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
